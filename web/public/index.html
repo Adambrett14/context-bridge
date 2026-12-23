@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fdfdfb">
+<meta name="description" content="Turn a conversation into a concise handoff for your next AI chat. Keep decisions, open questions and next steps together. Built by Brett Levy.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Context Bridge | Continue in a new AI chat">
+<meta property="og:description" content="Bring decisions, progress and next steps into your next AI conversation.">
+<meta property="og:image" content="/context-bridge.png">
+<meta property="og:image:width" content="1734"><meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Context Bridge with two points linked by a series of black arcs">
+<title>Context Bridge — Continue in a new AI chat</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="brand"><img src="/mark.svg" alt="" width="37" height="37">Context Bridge</div>
+  <nav>
+    <button id="guide" aria-haspopup="dialog" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4c-1 .7-1.8 1-1.8 2.2M12 17h.01"/></svg><span>How it works</span></button>
+    <button id="settings" class="outline" aria-haspopup="dialog"><span id="modelName">Gemma 4 31B</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </nav>
+</div></header>
+<main>
+  <div class="hero row">
+    <h1>Pick up where<br><span>you left off.</span></h1>
+    <svg class="arch" viewBox="0 0 360 145" aria-hidden="true">
+      <g>
+        <path d="M14 131 Q180 -105 346 131"/>
+        <path d="M14 131 Q180 -91 346 131"/>
+        <path d="M14 131 Q180 -77 346 131"/>
+        <path d="M14 131 Q180 -63 346 131"/>
+        <path d="M14 131 Q180 -49 346 131"/>
+        <path d="M14 131 Q180 -35 346 131"/>
+        <path d="M14 131 Q180 -21 346 131"/>
+        <path d="M14 131 Q180 -7 346 131"/>
+        <path d="M14 131 Q180 7 346 131"/>
+        <path d="M14 131 Q180 21 346 131"/>
+        <path d="M14 131 Q180 35 346 131"/>
+        <path d="M14 131 Q180 49 346 131"/>
+        <path d="M14 131 Q180 63 346 131"/>
+      </g>
+      <circle cx="14" cy="131" r="8"/><circle cx="346" cy="131" r="8"/>
+      <circle id="traveler" r="7" cx="14" cy="131"/>
+    </svg>
+  </div>
+  <section id="compose">
+    <p class="intro">Turn a long conversation into a prompt for your next AI chat.</p>
+    <form id="form">
+      <div class="row label">
+        <label for="source">Your conversation</label>
+        <button type="button" class="link" id="sample"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>Try an example</button>
+      </div>
+      <div id="paper" class="panel">
+        <textarea id="source" autocomplete="off" spellcheck="false" placeholder="Paste your chat here or drop a text file…" aria-describedby="privacy"></textarea>
+        <div class="row tools">
+          <input id="file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+          <button type="button" id="upload" class="link"><svg viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8.5-8.5L12 2a4.1 4.1 0 0 1 5.8 5.8l-9.3 9.3a2.2 2.2 0 0 1-3.1-3.1l8.4-8.4"/></svg>Add file</button>
+          <span id="hint">.txt or .md</span>
+          <span id="count"></span>
+          <button type="button" id="clear" class="link" hidden>Clear</button>
+        </div>
+      </div>
+      <div class="row submit">
+        <div class="copy"><strong id="usage">Copies the handoff to your clipboard</strong><p id="privacy">Sent to Ollama Cloud on handoff. Remove private details first.</p></div>
+        <button type="submit" class="primary" id="go"><span>Hand off</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </form>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section id="working" class="state" hidden>
+    <div class="row statusRow"><div><h2>Building your handoff…</h2><p id="status" role="status"></p></div><button id="stop" class="outline">Cancel</button></div>
+    <div class="progress" aria-hidden="true"></div>
+  </section>
+  <section id="done" class="state" hidden>
+    <div class="row statusRow">
+      <div><h2 id="outcome" tabindex="-1"></h2><p id="instruction"></p></div>
+      <button id="copy" class="primary"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg><span>Copy again</span></button>
+    </div>
+    <p id="copyNotice" role="status"></p>
+    <div id="result" class="panel">
+      <div class="row"><span id="project"></span><span id="method"></span></div>
+      <textarea id="output" aria-label="Your handoff" readonly spellcheck="false"></textarea>
+    </div>
+    <div class="row lower">
+      <button id="back" class="link"><svg viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></svg>Back to chat</button>
+      <div class="downloads">
+        <button id="download" class="link"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Download .txt</button>
+        <button id="more" aria-label="More download formats" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <button id="restart" class="outline">Start over</button>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to use Context Bridge.</noscript>
+</main>
+<footer class="wrap row"><span>Built by <b>Brett Levy</b></span><button class="link" id="privacyLink" aria-haspopup="dialog">Privacy &amp; data</button></footer>
+<dialog id="about"><div class="dialog">
+  <div class="row"><h2>How it works</h2><button aria-label="Close" class="close">×</button></div>
+  <ol>
+    <li>Paste the conversation or drop a text or Markdown file. Speaker names help distinguish your choices from the assistant’s suggestions.</li>
+    <li>Click <b>Hand off</b>. Context Bridge pulls out your goal, decisions, progress and open questions. It checks for a matching passage in your chat and adds source line numbers.</li>
+    <li>Paste the copied prompt into any new AI chat. If your browser blocks copying, use the copy button or download a file.</li>
+  </ol>
+  <p>AI can miss context or misread a decision. A matching quote doesn’t guarantee the summary is accurate. The example uses a prepared handoff and costs no credits.</p>
+</div></dialog>
+<dialog id="data"><div class="dialog">
+  <div class="row"><h2>Privacy &amp; data</h2><button aria-label="Close" class="close">×</button></div>
+  <p>Pasting and opening files happen in this tab. When you click Hand off, the app sends your text to its server and then through MetaForge to Ollama Cloud, or to OpenAI if you choose your own key. Remove secrets and confidential information before sending.</p>
+  <p>Long chats are processed in sections. You can see the number of calls before starting. Each provider has its own data policies. Context Bridge has no account or saved chat history.</p>
+  <p>Finishing a handoff replaces your clipboard contents if your browser permits. Starting over clears the conversation and result in this tab. Your clipboard and any downloaded copies stay on your device.</p>
+</div></dialog>
+<dialog id="model"><form id="provider" class="dialog">
+  <div class="row"><h2>Choose a model</h2><button type="button" aria-label="Close" class="close">×</button></div>
+  <label class="choice"><input type="radio" name="model" value="ollama" checked><span>Gemma 4 31B<small>Ollama Cloud through MetaForge. Uses the shared allowance of 100 calls per UTC day.</small></span></label>
+  <label class="choice"><input type="radio" name="model" value="openai"><span>OpenAI · GPT-5.4 mini<small>Use your own API key. OpenAI charges your account for each request.</small></span></label>
+  <div id="keyRow" hidden><input id="key" type="password" aria-label="OpenAI API key" placeholder="OpenAI API key" autocomplete="off" spellcheck="false" maxlength="503">
+    <small>The key stays in this tab’s memory and passes through the server to OpenAI when used. Reload or select Gemma to clear it.</small></div>
+  <button type="submit" class="primary">Save choice</button>
+</form></dialog>
+<dialog id="files"><div class="dialog">
+  <div class="row"><h2>Download</h2><button aria-label="Close" class="close">×</button></div>
+  <button class="choice" id="markdown">Handoff · Markdown</button>
+  <button class="choice" id="yaml">Structured notes · YAML<small>Includes short excerpts from your conversation.</small></button>
+</div></dialog>
+</body>
+</html>

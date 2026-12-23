@@ -1,5 +1,7 @@
 # Context Bridge
 
+[Open Context Bridge](https://context-bridge-web.vercel.app/) · Try the built-in example without an API key or credits.
+
 Turn a long conversation into a prompt for a new AI chat. Context Bridge keeps decisions, proposed ideas, work already reported and next steps separate.
 
 ## Web edition
